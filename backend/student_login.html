@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Login - RAKSHAK-360</title>
+<style>
+ *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+ body{min-height:100vh;background:radial-gradient(1000px 500px at 20% 0%,#1e3a8a 0%,transparent 50%),radial-gradient(800px 500px at 90% 100%,#0e7490 0%,transparent 50%),#020617;display:flex;align-items:center;justify-content:center;padding:20px;color:white}
+ .card{width:100%;max-width:480px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:30px 26px;text-align:center;box-shadow:0 25px 60px rgba(0,0,0,.5)}
+ .logo{font-size:42px}
+ h1{font-size:26px;margin:8px 0 4px} h1 span{color:#38bdf8}
+ .sub{color:#cbd5e1;font-size:14px;margin-bottom:20px}
+ label{display:block;text-align:left;font-size:13px;font-weight:700;margin:12px 0 6px;color:#e2e8f0}
+ input{width:100%;padding:13px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:#0f172a;color:#fff;font-size:15px;outline:none}
+ input:focus{border-color:#38bdf8}
+ .row{display:flex;gap:10px} .row input{flex:1}
+ .small-btn{padding:13px 14px;border:0;border-radius:12px;background:#334155;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+ .photo-box{margin-top:12px;border:2px dashed rgba(255,255,255,.3);border-radius:16px;padding:14px}
+ video,img#preview{width:100%;max-height:220px;border-radius:12px;object-fit:cover;display:none;background:#000}
+ .btn{margin-top:18px;width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,#0284c7,#06b6d4);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+ #msg{margin-top:12px;font-size:13px;color:#fde68a;min-height:18px}
+ .hint{margin-top:12px;font-size:12px;color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="card">
+ <div class="logo">🛡️</div>
+ <h1>RAKSHAK-<span>360</span></h1>
+ <p class="sub">Student Login - With Face Verification</p>
+
+ <label>Full Name</label>
+ <input id="name" placeholder="Enter your full name - Example: Rahul Sharma">
+
+ <label>Mobile Number</label>
+ <input id="phone" placeholder="Enter 10 digit mobile number" maxlength="10">
+
+ <label>OTP - Demo OTP: 123456</label>
+ <div class="row">
+   <input id="otp" placeholder="Enter OTP" maxlength="6">
+   <button class="small-btn" onclick="sendOTP()">Send OTP</button>
+ </div>
+
+ <label>Face Photo - Take From Camera Or Upload</label>
+ <div class="photo-box">
+   <video id="video" autoplay playsinline></video>
+   <img id="preview">
+   <div style="display:flex;gap:10px;margin-top:10px">
+     <button class="small-btn" style="flex:1" onclick="openCamera()">📷 Open Camera</button>
+     <button class="small-btn" style="flex:1" onclick="takePhoto()">📸 Capture Photo</button>
+     <label class="small-btn" style="flex:1;text-align:center;cursor:pointer">📁 Upload<input type="file" accept="image/*" hidden onchange="uploadPhoto(event)"></label>
+   </div>
+ </div>
+
+ <button class="btn" onclick="doLogin()">✅ Verify And Login</button>
+ <p id="msg"></p>
+ <p class="hint">Face photo is required so the teacher can verify the same student is appearing for the exam.</p>
+</div>
+<script>
+let photoData = '';
+function sendOTP(){
+  const phone = document.getElementById('phone').value.trim();
+  if(phone.length !== 10){ document.getElementById('msg').textContent = 'Please enter a valid 10 digit mobile number'; return; }
+  document.getElementById('msg').textContent = 'OTP sent successfully - Demo OTP: 123456';
+}
+async function openCamera(){
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({video:true});
+    const v = document.getElementById('video');
+    v.srcObject = stream; v.style.display='block';
+    document.getElementById('preview').style.display='none';
+  }catch(e){ document.getElementById('msg').textContent = 'Camera did not open, please upload a photo instead'; }
+}
+function takePhoto(){
+  const v = document.getElementById('video');
+  const c = document.createElement('canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);
+  photoData = c.toDataURL('image/jpeg');
+  const p = document.getElementById('preview');
+  p.src = photoData; p.style.display='block'; v.style.display='none';
+  if(v.srcObject) v.srcObject.getTracks().forEach(t=>t.stop());
+  document.getElementById('msg').textContent = 'Photo captured successfully';
+}
+function uploadPhoto(e){
+  const file = e.target.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = ()=>{ photoData = r.result; const p=document.getElementById('preview'); p.src=photoData; p.style.display='block'; document.getElementById('video').style.display='none'; document.getElementById('msg').textContent='Photo uploaded successfully'; };
+  r.readAsDataURL(file);
+}
+function doLogin(){
+  const name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const otp = document.getElementById('otp').value.trim();
+  if(!name){ document.getElementById('msg').textContent='Please enter your full name'; return; }
+  if(phone.length!==10){ document.getElementById('msg').textContent='Please enter a valid 10 digit mobile number'; return; }
+  if(otp!=='123456'){ document.getElementById('msg').textContent='Incorrect OTP - Demo OTP is 123456'; return; }
+  if(!photoData){ document.getElementById('msg').textContent='Please capture or upload your face photo for verification'; return; }
+  localStorage.setItem('rakshak_student', JSON.stringify({name, phone, photo: photoData, loginTime: new Date().toLocaleString()}));
+  document.getElementById('msg').textContent='Login successful! Opening dashboard...';
+  setTimeout(()=>{ window.location.href='dashboard.html'; }, 800);
+}
+</script>
+</body>
+</html>

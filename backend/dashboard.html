@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>RAKSHAK 360 - Exam Monitoring</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{display:flex;background:#0a1230;color:white}
+.sidebar{width:230px;background:#0f1a4a;min-height:100vh;padding:20px}
+.sidebar h2{color:#b78bff;margin-bottom:25px}
+.sidebar button{display:block;width:100%;padding:12px;text-align:left;background:transparent;border:none;color:white;font-size:16px;cursor:pointer;border-radius:10px;margin-bottom:8px}
+.sidebar button.active,.sidebar button:hover{background:#00d4ff;color:#000}
+.live{color:#00ff6a;margin-top:30px;font-weight:bold}
+.main{flex:1;padding:20px}
+.cards{display:flex;gap:15px;margin-bottom:20px;flex-wrap:wrap}
+.card{flex:1;min-width:180px;padding:18px;border-radius:15px;color:#000}
+.pink{background:#ffc7f0}.blue{background:#00d4ff}.green{background:#b6ff9e}.dark{background:#101a3f;color:white}
+.box{background:#101a3f;padding:18px;border-radius:15px;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{padding:11px;text-align:left;border-bottom:1px solid #2a3a7a;vertical-align:top}
+th{color:#8ab4ff}
+.high{color:#ff5c5c;font-weight:bold}.med{color:#ffbb00;font-weight:bold}.safe{color:#00ff6a;font-weight:bold}
+.btn{background:#00d4ff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:bold;margin:3px}
+.btn-red{background:#ff5c5c;color:white}
+.bar{height:10px;background:#2a3a7a;border-radius:10px;overflow:hidden;margin-top:6px}
+.fill{height:100%}
+.hidden{display:none}
+.pill{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.verified{background:#00ff6a;color:#000}.notmatch{background:#ff5c5c;color:#fff}.pending{background:#ffbb00;color:#000}
+.toggle{accent-color:#00d4ff;width:18px;height:18px}
+.small{color:#aaa;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<h2>RAKSHAK 360</h2>
+<button class="active" onclick="show('dashboard',this)">📊 Dashboard</button>
+<button onclick="show('students',this)">👨‍🎓 Students</button>
+<button onclick="show('alerts',this)">🚨 Alerts</button>
+<button onclick="show('reports',this)">📄 Reports</button>
+<button onclick="show('settings',this)">⚙️ Settings</button>
+<div class="live">● LIVE Monitoring<br><small>AI Watching - Maths Exam</small></div>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+<div class="cards">
+<div class="card pink"><small>Total Alerts Today</small><h1>18</h1><small>↑ 6 from yesterday</small></div>
+<div class="card blue"><small>Top Violator</small><h1>Pooja (12)</h1><small>High Risk</small></div>
+<div class="card green"><small>Verified Students</small><h1>2 / 3</h1><small>Face Matched</small></div>
+<div class="card dark"><small>Status</small><h1 style="color:#00ff6a">LIVE</h1><small>AI Watching</small></div>
+</div>
+
+<div class="box"><h3>📈 Alerts - Alert Type Wise Count</h3>
+<p style="margin-top:12px">Tab Switch <b>8</b></p><div class="bar"><div class="fill" style="width:80%;background:#ff5c5c"></div></div>
+<p style="margin-top:10px">Phone Detected <b>4</b></p><div class="bar"><div class="fill" style="width:40%;background:#ffbb00"></div></div>
+<p style="margin-top:10px">Face Not Detected <b>4</b></p><div class="bar"><div class="fill" style="width:40%;background:#00d4ff"></div></div>
+<p style="margin-top:10px">Copy Attempt <b>2</b></p><div class="bar"><div class="fill" style="width:20%;background:#b78bff"></div></div>
+</div>
+
+<div class="box"><h3>🔴 Recent Alerts</h3>
+<table><tr><th>STUDENT</th><th>TYPE</th><th>WHY FLAGGED?</th><th>TIME</th></tr>
+<tr><td>Pooja</td><td>TAB_SWITCH</td><td>Left exam tab and opened another tab</td><td>10:02 PM</td></tr>
+<tr><td>Pooja</td><td>PHONE DETECTED</td><td>Phone visible in hand - Cheating Suspected</td><td>10:05 PM</td></tr>
+<tr><td>Rahul</td><td>FACE NOT DETECTED</td><td>Face moved away from camera</td><td>10:08 PM</td></tr>
+</table></div>
+</div>
+
+<!-- STUDENTS -->
+<div id="students" class="hidden">
+<div class="box"><h3>👨‍🎓 Students - Who Is Giving The Exam? Identity Verification</h3>
+<p class="small">This table verifies whether the person sitting in front of the camera is the same student who is supposed to give the exam. Face Match % proves the identity.<br>✅ 90%+ = Same Student &nbsp; | &nbsp; ⚠️ 70-89% = Re-check Required &nbsp; | &nbsp; ❌ Below 70% = Different Person - Block Exam</p>
+<table>
+<tr><th>PHOTO / NAME</th><th>ROLL NO / CLASS</th><th>EXAM</th><th>FACE MATCH</th><th>VERIFICATION</th><th>STATUS</th></tr>
+<tr><td>👩 <b>Pooja Kumari</b><br><small>ID: STU-101</small></td><td>101<br>B.Tech - 2nd Year</td><td>Maths - Unit Test<br>10:00 - 11:00 AM</td><td><b>96%</b><div class="bar"><div class="fill" style="width:96%;background:#00ff6a"></div></div></td><td><span class="pill verified">✅ VERIFIED</span><br><small>Same Person</small></td><td>🟢 Online<br>Giving Exam</td></tr>
+<tr><td>👦 <b>Rahul Sharma</b><br><small>ID: STU-102</small></td><td>102<br>B.Tech - 2nd Year</td><td>Maths - Unit Test<br>10:00 - 11:00 AM</td><td><b>94%</b><div class="bar"><div class="fill" style="width:94%;background:#00ff6a"></div></div></td><td><span class="pill verified">✅ VERIFIED</span><br><small>Same Person</small></td><td>🟢 Online<br>Giving Exam</td></tr>
+<tr><td>👩 <b>Anjali Verma</b><br><small>ID: STU-103</small></td><td>103<br>B.Tech - 2nd Year</td><td>Maths - Unit Test</td><td><b>42%</b><div class="bar"><div class="fill" style="width:42%;background:#ff5c5c"></div></div></td><td><span class="pill notmatch">❌ NOT MATCHED</span><br><small>Different Person Found!</small></td><td>🔴 Blocked<br>Exam Stopped</td></tr>
+<tr><td>👦 <b>Aman Gupta</b><br><small>ID: STU-104</small></td><td>104<br>B.Tech - 2nd Year</td><td>Maths - Unit Test</td><td><b>-</b></td><td><span class="pill pending">⏳ PENDING</span><br><small>Not Joined Yet</small></td><td>⚪ Offline</td></tr>
+</table>
+<p class="small" style="margin-top:12px"><b>Proof For Teacher:</b> Pooja face matched 96%, so it proves the same Pooja is giving the exam. Anjali face matched only 42%, so someone else was sitting in her place, therefore her exam was blocked.</p>
+</div>
+</div>
+
+<!-- ALERTS -->
+<div id="alerts" class="hidden">
+<div class="box"><h3>🚨 Alerts - Alert Types And Why Students Are Blocked</h3>
+<table>
+<tr><th>ALERT TYPE</th><th>WHAT HAPPENED?</th><th>WHY WILL STUDENT BE BLOCKED?</th><th>ACTION</th><th>STUDENT</th></tr>
+<tr><td><b>📱 Phone Detected</b></td><td>Phone seen in hand on camera</td><td>Student can check answers from phone - Cheating</td><td><span class="pill notmatch">Auto Block + Warning</span></td><td>Pooja - 4 times</td></tr>
+<tr><td><b>🔄 Tab Switch</b></td><td>Left exam tab and opened another tab</td><td>Can open Google / Notes in another tab</td><td><span class="pill notmatch">Warning, 3 times = Block</span></td><td>Pooja - 8 times</td></tr>
+<tr><td><b>👤 Face Not Detected</b></td><td>No face visible for more than 10 seconds</td><td>Someone else may be giving exam or student left</td><td><span class="pill pending">Warning + Camera Check</span></td><td>Rahul - 2 times</td></tr>
+<tr><td><b>👥 Multiple Faces</b></td><td>2 persons visible in camera</td><td>Someone sitting beside and helping</td><td><span class="pill notmatch">Immediate Block</span></td><td>Anjali - 1 time</td></tr>
+<tr><td><b>📋 Copy / Paste</b></td><td>Tried to copy-paste</td><td>Pasting answer from outside</td><td><span class="pill pending">Block Copy + Warning</span></td><td>Pooja - 2 times</td></tr>
+<tr><td><b>🖥️ Fullscreen Exit</b></td><td>Exited fullscreen mode</td><td>Can open another app after exiting fullscreen</td><td><span class="pill pending">Warning</span></td><td>Rahul - 1 time</td></tr>
+</table>
+<div class="box" style="background:#1a2a5a;margin-top:15px"><b>Rule:</b><br>1st Alert = ⚠️ Warning &nbsp; | &nbsp; 2nd Alert = ⚠️⚠️ Final Warning &nbsp; | &nbsp; 3rd Alert = 🔴 Exam Auto-Blocked + Report Sent To Teacher</div>
+</div>
+<div class="box">
+<h3>📊 Alert Breakdown - Pie Chart</h3>
+<div style="height:280px;width:280px;margin:10px auto">
+<canvas id="pieChart"></canvas>
+</div>
+<p style="text-align:center" class="small">Red = Tab Switch | Yellow = Phone | Blue = Face Not Detected | Purple = Copy</p>
+</div>
+<div class="box">
+<h3>📈 Live Graph - Alerts Badh Kaise Rahe Hai</h3>
+<canvas id="liveChart" width="600" height="250" style="width:100%"></canvas>
+</div>
+</div>
+
+<!-- REPORTS -->
+<div id="reports" class="hidden">
+<div class="box"><h3>📄 Reports - Proof For Teacher</h3>
+<table>
+<tr><th>REPORT</th><th>DETAILS</th><th>RESULT</th><th>DOWNLOAD</th></tr>
+<tr><td><b>1. Pooja - Individual Report</b></td><td>12 Alerts - 8 Tab Switch, 4 Phone<br>Face Match 96% - Verified</td><td class="high">HIGH RISK - Fail / Re-Exam</td><td><button class="btn" onclick="alert('Pooja Report Downloaded!')">Download</button></td></tr>
+<tr><td><b>2. Rahul - Individual Report</b></td><td>3 Alerts - Face Away, Fullscreen Exit<br>Face Match 94% - Verified</td><td class="med">MEDIUM - Warning Given</td><td><button class="btn" onclick="alert('Rahul Report Downloaded!')">Download</button></td></tr>
+<tr><td><b>3. Anjali - Cheating Report</b></td><td>Face Match 42% - Different Person<br>Multiple Faces Detected</td><td class="high">CHEATING - Exam Cancelled</td><td><button class="btn btn-red" onclick="alert('Anjali Cheating Report Downloaded!')">Download</button></td></tr>
+<tr><td><b>4. Full Class Report</b></td><td>Total 4 Students - 18 Alerts<br>2 Verified, 1 Blocked, 1 Pending</td><td class="med">CLASS SUMMARY</td><td><button class="btn" onclick="alert('Full Class Report Downloaded!')">Download All</button></td></tr>
+</table>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="hidden">
+<div class="box"><h3>⚙️ RAKSHAK 360 - Settings</h3>
+<table>
+<tr><th>SETTING</th><th>ON / OFF</th><th>WHAT DOES IT DO?</th></tr>
+<tr><td><b>Face Verification</b></td><td><input type="checkbox" class="toggle" checked></td><td>Matches camera face with student ID photo. If not matched, exam will be blocked.</td></tr>
+<tr><td><b>Phone Detection</b></td><td><input type="checkbox" class="toggle" checked></td><td>Alert + Block exam if phone is detected in hand.</td></tr>
+<tr><td><b>Tab Switch Detection</b></td><td><input type="checkbox" class="toggle" checked></td><td>Detects if student leaves the exam tab.</td></tr>
+<tr><td><b>Multiple Face Detection</b></td><td><input type="checkbox" class="toggle" checked></td><td>Blocks exam immediately if 2 persons are visible.</td></tr>
+<tr><td><b>Copy-Paste Block</b></td><td><input type="checkbox" class="toggle" checked></td><td>Does not allow copy-paste during exam.</td></tr>
+<tr><td><b>Fullscreen Lock</b></td><td><input type="checkbox" class="toggle" checked></td><td>Exam stays in fullscreen. Warning if student exits.</td></tr>
+<tr><td><b>Auto-Block After 3 Alerts</b></td><td><input type="checkbox" class="toggle" checked></td><td>Exam auto-blocks after 3 cheating alerts.</td></tr>
+<tr><td><b>Teacher Live Notification</b></td><td><input type="checkbox" class="toggle" checked></td><td>Every alert appears instantly on teacher dashboard.</td></tr>
+</table>
+<br><button class="btn" onclick="alert('Settings Saved!')">Save Settings</button>
+</div>
+</div>
+
+</div>
+<script>
+function show(id, btn){
+  ['dashboard','students','alerts','reports','settings'].forEach(s=>document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+<!-- FACE CHECK + OBJECT CHECK START -->
+<div style="position:fixed; bottom:20px; right:20px; background:#fff; padding:10px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.15); z-index:9999;">
+  <video id="faceVideo" width="180" height="130" autoplay muted style="border-radius:8px; background:#000;"></video>
+  <p id="faceStatus" style="text-align:center; font-weight:700; margin:5px 0 0;">Face Check: Loading...</p>
+  <p id="warnStatus" style="text-align:center; font-weight:700; margin:2px 0 0; color:orange;">Warnings: 0 / 3</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+<script>
+let warnings = 0;
+let lastFaceTime = Date.now();
+let lastSpeakTime = 0;
+
+function speak(text) {
+  const now = Date.now();
+  if (now - lastSpeakTime < 4000) return;
+  lastSpeakTime = now;
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.rate = 1.1;
+  window.speechSynthesis.speak(msg);
+}
+
+function addWarning(reason) {
+  warnings++;
+  document.getElementById('warnStatus').innerText = "Warnings: " + warnings + " / 3";
+  if (warnings === 1) speak("Warning! Please stay in front of camera. Two chances left.");
+  if (warnings === 2) speak("Warning! Only one chance left. Please focus on screen.");
+  if (warnings >= 3) {
+    speak("Exam terminated due to multiple violations.");
+    document.getElementById('faceStatus').innerText = "EXAM TERMINATED";
+    document.getElementById('faceStatus').style.color = "red";
+    alert("EXAM TERMINATED: Multiple Violations Detected");
+  }
+  console.log("Warning: " + reason);
+}
+
+async function startProctoring() {
+  const video = document.getElementById('faceVideo');
+  const status = document.getElementById('faceStatus');
+  try {
+    await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/');
+    const objectModel = await cocoSsd.load();
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    video.srcObject = stream;
+    status.innerText = "Face Check: Active";
+    status.style.color = "green";
+
+    setInterval(async () => {
+      if (warnings >= 3) return;
+      const faces = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions());
+      const objects = await objectModel.detect(video);
+
+      // 1. No Face
+      if (faces.length === 0) {
+        status.innerText = "ALERT: No Face Detected!";
+        status.style.color = "red";
+        if (Date.now() - lastFaceTime > 5000) {
+          lastFaceTime = Date.now();
+          addWarning("No Face");
+        }
+        return;
+      }
+
+      // 2. Photo Check - Face too still / No movement
+      const box = faces[0].box;
+      if (Math.abs(box.x - (window.lastX || box.x)) < 1 && Math.abs(box.y - (window.lastY || box.y)) < 1) {
+        window.stillCount = (window.stillCount || 0) + 1;
+        if (window.stillCount > 8) {
+          status.innerText = "ALERT: Photo Detected! Move Your Head";
+          status.style.color = "red";
+          speak("Please move your head. Photo is not allowed.");
+          window.stillCount = 0;
+        }
+      } else {
+        window.stillCount = 0;
+      }
+      window.lastX = box.x; window.lastY = box.y;
+      lastFaceTime = Date.now();
+
+      // 3. Object Check - Mobile / Book / Laptop
+      const banned = objects.filter(o => ["cell phone", "book", "laptop", "tablet"].includes(o.class));
+      if (banned.length > 0) {
+        status.innerText = "ALERT: " + banned[0].class.toUpperCase() + " Detected!";
+        status.style.color = "red";
+        speak("Warning! " + banned[0].class + " detected. Please remove it.");
+        addWarning(banned[0].class);
+        return;
+      }
+
+      // 4. Multiple Faces
+      if (faces.length > 1) {
+        status.innerText = "ALERT: Multiple Faces Detected!";
+        status.style.color = "red";
+        addWarning("Multiple Faces");
+        return;
+      }
+
+      status.innerText = "Face Check: Face Detected";
+      status.style.color = "green";
+    }, 2000);
+  } catch (e) {
+    status.innerText = "Please Allow Camera Access";
+    status.style.color = "red";
+  }
+}
+startProctoring();
+</script>
+<!-- OBJECT IDENTIFY START -->
+<div class="box">
+<h3>🎥 Live Object Detection</h3>
+<video id="cam" width="100%" height="300" autoplay muted playsinline style="border-radius:12px;border:2px solid #00d4ff;background:#000"></video>
+<canvas id="canvas" width="640" height="480" style="width:100%;border-radius:12px;border:2px solid #00d4ff;margin-top:10px"></canvas>
+<p id="objectStatus" style="margin-top:8px;font-weight:bold;color:#00ff6a">Starting Camera...</p>
+<button class="btn" onclick="startObjectDetection()">Start Object Detection</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@latest"></script>
+<script>
+let objectModel = null;
+let camVideo = document.getElementById('cam');
+let canvas = document.getElementById('canvas');
+let ctx = canvas.getContext('2d');
+let objectStatus = document.getElementById('objectStatus');
+
+async function startObjectDetection() {
+  objectStatus.innerText = "Loading Model... Please Wait 10 Seconds";
+  let stream = await navigator.mediaDevices.getUserMedia({ video: true });
+  camVideo.srcObject = stream;
+  objectModel = await cocoSsd.load();
+  objectStatus.innerText = "Model Loaded - Show Phone In Front Of Camera";
+  detectObjects();
+}
+
+async function detectObjects() {
+  if (!objectModel) return;
+  let predictions = await objectModel.detect(camVideo);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(camVideo, 0, 0, canvas.width, canvas.height);
+  let phoneFound = false;
+  let personFound = false;
+  predictions.forEach(p => {
+    let [x, y, w, h] = p.bbox;
+    let isPhone = p.class === 'cell phone';
+    if (isPhone) phoneFound = true;
+    if (p.class === 'person') personFound = true;
+    ctx.strokeStyle = isPhone ? '#ff0000' : '#00ff00';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = isPhone ? '#ff0000' : '#00ff00';
+    ctx.font = '18px Arial';
+    ctx.fillText(p.class + ' ' + Math.round(p.score * 100) + '%', x, y - 8);
+  });
+  if (phoneFound) {
+    objectStatus.innerText = "🚨 PHONE DETECTED - Alert Sent To Teacher!";
+    objectStatus.style.color = "#ff5c5c";
+  } else if (personFound) {
+    objectStatus.innerText = "✅ Person Detected - No Phone - Safe";
+    objectStatus.style.color = "#00ff6a";
+  } else {
+    objectStatus.innerText = "⚠️ No Person Found";
+    objectStatus.style.color = "#ffbb00";
+  }
+  requestAnimationFrame(detectObjects);
+}
+</script>
+<!-- OBJECT IDENTIFY END -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById('pieChart'), {
+  type: 'pie',
+  data: {
+    labels: ['Tab Switch - 8', 'Phone Detected - 4', 'Face Not Detected - 4', 'Copy Attempt - 2'],
+    datasets: [{ data: [8, 4, 4, 2], backgroundColor: ['#ff5c5c', '#ffbb00', '#00d4ff', '#b78bff'] }]
+  },
+  options: { plugins: { legend: { labels: { color: 'white' } } } }
+});
+
+let liveData = [2, 3, 5, 4, 7, 9, 12, 15, 18];
+let liveChart = new Chart(document.getElementById('liveChart'), {
+  type: 'line',
+  data: {
+    labels: ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25', '10:30', '10:35', '10:40'],
+    datasets: [{ label: 'Total Alerts', data: liveData, borderColor: '#00d4ff', backgroundColor: 'rgba(0,212,255,0.2)', fill: true, tension: 0.4 }]
+  },
+  options: { scales: { x: { ticks: { color: 'white' } }, y: { ticks: { color: 'white' } } }, plugins: { legend: { labels: { color: 'white' } } } }
+});
+setInterval(() => {
+  let last = liveData[liveData.length - 1];
+  liveData.push(last + 1);
+  liveChart.data.labels.push(new Date().toLocaleTimeString());
+  liveChart.update();
+}, 2000);
+</script>
+</body>
+</html>

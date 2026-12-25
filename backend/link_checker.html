@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fake Link Checker - RAKSHAK-360</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+  body{min-height:100vh;background:radial-gradient(1000px 500px at 20% 0%,#1e3a8a 0%,transparent 50%),radial-gradient(800px 500px at 90% 100%,#0e7490 0%,transparent 50%),#020617;display:flex;align-items:center;justify-content:center;padding:20px;color:white}
+  .card{width:100%;max-width:560px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:32px 28px;text-align:center;box-shadow:0 25px 60px rgba(0,0,0,.5);backdrop-filter:blur(12px)}
+  .logo{font-size:42px;margin-bottom:6px}
+  h1{font-size:28px;letter-spacing:1px}
+  h1 span{color:#38bdf8}
+  .sub{color:#cbd5e1;margin:8px 0 22px;font-size:15px}
+  .badge{display:inline-block;background:#0ea5e9;color:#fff;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-bottom:14px}
+  input{width:100%;padding:15px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.2);background:#0f172a;color:#fff;font-size:15px;outline:none}
+  input:focus{border-color:#38bdf8}
+  .btn{margin-top:16px;width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,#0284c7,#06b6d4);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+  #result{margin-top:18px;padding:15px;border-radius:14px;font-weight:800;display:none;color:#fff}
+  #result.safe{background:#16a34a !important;display:block}
+  #result.danger{background:#dc2626 !important;display:block}
+  #result.checking{background:#334155 !important;display:block}
+  #reason{margin-top:10px;color:#e2e8f0;font-size:13px;min-height:18px}
+  .tips{margin-top:20px;text-align:left;background:rgba(0,0,0,.25);padding:14px;border-radius:14px;font-size:13px;line-height:1.7;color:#cbd5e1}
+  .back{margin-top:16px;display:inline-block;color:#7dd3fc;text-decoration:none;font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">🛡️</div>
+  <div class="badge">RAKSHAK-360 • STAY SAFE ONLINE</div>
+  <h1>Fake Link <span>Checker</span></h1>
+  <p class="sub">Click karne se pehle link ko yaha check karo</p>
+  <input id="linkInput" type="text" placeholder="Paste link here - jaise https://example.com">
+  <button class="btn" onclick="checkLink()">🔍 Check Link</button>
+  <div id="result"></div>
+  <p id="reason"></p>
+  <div class="tips">
+    <b>⚠️ Dhyaan rakho:</b><br>
+    - Free money / lottery wale link 99% fake hote hai<br>
+    - http wala link, https se kam safe hota hai<br>
+    - Bank kabhi link se password nahi mangta
+  </div>
+  <a class="back" href="dashboard.html">← Back to Dashboard</a>
+</div>
+<script>
+function showResult(isSafe, reason){
+  const result = document.getElementById('result');
+  const reasonEl = document.getElementById('reason');
+  result.style.background = '';
+  if(isSafe){
+    result.className = 'safe';
+    result.textContent = '✅ SAFE - Link Looks Genuine';
+  } else {
+    result.className = 'danger';
+    result.textContent = '🚨 DANGER - Fake / Phishing Link!';
+  }
+  reasonEl.textContent = 'Reason: ' + reason;
+}
+
+async function checkLink(){
+  const link = document.getElementById('linkInput').value.trim();
+  const result = document.getElementById('result');
+  if(!link){ result.className='danger'; result.textContent='Pehle link daalo!'; return; }
+  result.className='checking'; result.textContent='Checking...';
+  const lower = link.toLowerCase();
+  // Pehle wala local check - wahi jo pehle sahi chal raha tha
+  const badWords = ['free-money','free money','lottery','win-prize','verify-account','login-verify','.tk','.ml','.ga','.cf','bit.ly','tinyurl'];
+  const found = badWords.find(w => lower.includes(w));
+  if(found){
+    showResult(false, 'Suspicious word mila: ' + found);
+    return;
+  }
+  // Agar https + famous site hai to seedha SAFE
+  if(lower.startsWith('https://') && (lower.includes('google.com') || lower.includes('youtube.com') || lower.includes('wikipedia.org') || lower.includes('amazon') || lower.includes('flipkart'))){
+    showResult(true, 'HTTPS + trusted website hai');
+    return;
+  }
+  // Warna server se bhi puch lo, par server galat bole to local ko maano
+  try{
+    const res = await fetch('/api/check-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:link})});
+    const data = await res.json();
+    const serverSafe = data.safe ?? data.isSafe ?? data.is_safe;
+    if(serverSafe === true || serverSafe === false){
+      showResult(serverSafe, data.reason || 'Server se check hua');
+    } else {
+      showResult(true, 'Koi suspicious cheez nahi mili');
+    }
+  }catch(e){
+    showResult(true, 'Server se jawab nahi mila, local check me sahi hai');
+  }
+}
+</script>
+</body>
+</html>
